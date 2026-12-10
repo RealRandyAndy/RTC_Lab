@@ -6,7 +6,7 @@ Created on Tue Mar  9 17:45:39 2021
 $list 40
 $comment  Get Current Working Directory and list of files
 """
-import time,os
+import os
 
 wdir = os.getcwd()
 print('Current Working Directory:',wdir)
@@ -18,16 +18,14 @@ print('------------------------------------')
 
 file_list = []  # create empty list
 for file in os.listdir():
-    if file.endswith(".py"):    # only consider python files
+    if os.path.isfile(file) and file.endswith(".py"):    # only consider python files
          file_list.append(file) # append element to list
 
 #--printout file list,  enumeration also yields the list index
 for i,file in enumerate(file_list):
-    print('{:4d}\t{}'.format(i,file))  
+    print('{:4d}\t{}'.format(i,file))
 
-#=======================================================================
-# TODO:  
+# TODO:
 #    1)  add and print an extra list that contains all NON-Python files!
-
-while True:
-    time.sleep(1)
+non_python_files = sorted(file for file in d if os.path.isfile(file) and not file.endswith('.py'))
+print('Non-Python files:', non_python_files)

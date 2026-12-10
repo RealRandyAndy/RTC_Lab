@@ -7,7 +7,6 @@ $list 60
 $comment  List operations, iterations, enumerations
 
 """
-import time
 
 list1 = []  # create empty list
 print('type=',type(list1), 'content=',list1)
@@ -37,12 +36,10 @@ for item in list4:
 print('\n')
 
 for i,item in enumerate(list3):
-    print('{:4d}\t{}'.format(i,item))  
+    print('{:4d}\t{}'.format(i,item))
 
-#==============================================================================
-#
-#  TODO:  create a list of 10 elements, containing odd numbers in ascending order, 
+#  TODO:  create a list of 10 elements, containing odd numbers in ascending order,
 #         starting from 4, and print the list
-
-while True:
-    time.sleep(1)
+# Start at the first odd number at or above 4.
+odd_numbers = list(range(5, 25, 2))
+print('Odd numbers:', odd_numbers)

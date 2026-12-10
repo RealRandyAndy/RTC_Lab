@@ -7,7 +7,10 @@ $list 10
 $comment Platform and OS Information 
 
 """
-import time,os,sys,platform
+import os
+import platform
+import sys
+from pathlib import Path
 
 print('----PLATFORM and OS Information:--------\n'); 
 print('sys.platform:         ',sys.platform);
@@ -24,17 +27,19 @@ print(type(foo))
 pwd = os.getcwd()
 print(type(pwd),pwd)
 print(type(os.getcwd))
-  
-#================================================
-# TODO:  
+
+# TODO:
 #    1)  add code to print the following messages:
 #        if the script runs on the ZYBO, print 'Script runs on ZYBO'
-#        if the script runs on the PC, print 'Script runs on PC' 
+#        if the script runs on the PC, print 'Script runs on PC'
 #    2   print out the data type of sys.platform()
 #    3)  print out the data type of platform.architecture())
-
-
-#--infinite loop to keep the external terminal open---
-print('press CTRL-C to terminate')
-while True:
-    time.sleep(1)
+# The lab compares the Zynq board with the PC. Use the board model when available.
+model_path = Path('/proc/device-tree/model')
+model = model_path.read_bytes().lower() if model_path.is_file() else b''
+on_zybo = b'zybo' in model or b'zynq' in model or (
+    not model and sys.platform.startswith('linux') and platform.machine().startswith('armv7')
+)
+print('Script runs on ZYBO' if on_zybo else 'Script runs on PC')
+print('Type of sys.platform:', type(sys.platform))
+print('Type of platform.architecture():', type(platform.architecture()))

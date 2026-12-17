@@ -6,7 +6,7 @@ Created on Tue Mar  9 17:45:39 2021
 $list 80
 $comment  Nested lists demo
 """
-import time,os
+import os
 
 wdir = os.getcwd()
 print('Current Working Directory:',wdir)
@@ -14,6 +14,8 @@ print('Current Working Directory:',wdir)
 def list_scripts():
     file_list = []
     for file in os.listdir("."):
+        if not os.path.isfile(file):
+            continue
         size = os.path.getsize(file)
         file_list.append([file,size])
     
@@ -23,20 +25,16 @@ def list_scripts():
 
 result = list_scripts()
 
-sorted_result = sorted(list_scripts(),reverse = True) 
+sorted_result = sorted(result, reverse=True)
 print('\n---------------------------------------')
 print(result)
 print('\n---------------------------------------')
 print(sorted_result)
 print('\n---------------------------------------')
-    
-#====================================================================================
-#  TODO: 1) from the result list, create a list which only contains the file sizes, 
+
+#  TODO: 1) from the result list, create a list which only contains the file sizes,
 #        2) sort this list in ascending order  and print it
 #        3) compute and print the sum of all file sizes
-  
-
-while True:
-    time.sleep(1)
-    
-    
+file_sizes = sorted(size for filename, size in result)
+print('Sorted file sizes:', file_sizes)
+print('Total file size: {} bytes'.format(sum(file_sizes)))

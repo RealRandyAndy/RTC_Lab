@@ -6,7 +6,6 @@ Created on Tue Mar  9 17:45:39 2021
 $list 70
 $comment  Demonstration of List operations append,pop, sorting
 """
-import time
 
 list1 = ['a','z',True,False]  # create empty list
 list2 = [0,1,2,3.14159265]  # create list
@@ -28,11 +27,16 @@ list6 = sorted(list5)
 list7 = sorted(list5,reverse = True)
 print('\n',list5,list6,list7)
 
-#==================================================================================
 #  TODO:  create a list with the following strings:  'raw' , 'well-done' , 'medium'
 #
 #         1) create sorted lists in ascending and descending order and print the lists
 #         2) pop the first element from the list and append 'burnt' at the end - print the result
-#         3) again, sort in ascending and descending order and print 
-while True:
-    time.sleep(1)
+#         3) again, sort in ascending and descending order and print
+doneness = ['raw', 'well-done', 'medium']
+print('Ascending:', sorted(doneness))
+print('Descending:', sorted(doneness, reverse=True))
+doneness.pop(0)
+doneness.append('burnt')
+print('Edited list:', doneness)
+print('Ascending:', sorted(doneness))
+print('Descending:', sorted(doneness, reverse=True))

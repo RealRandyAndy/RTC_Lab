@@ -26,6 +26,6 @@ class RegBlock:
 
     def get_u32(self, address):
         address = address * 4
-        return struct.unpack("L", self.mem[address:address+4])[0]
+        return struct.unpack("<L", self.mem[address:address+4])[0]
         
    

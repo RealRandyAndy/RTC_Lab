@@ -6,8 +6,8 @@ Created on Mon Mar  8 21:08:32 2021
 $list 110
 $comment Dictionary conversion into list
 """
-import time
 
+import os
 
 price_dict = {'bananas':70,'oranges': 110,'apples': 100}
 
@@ -32,11 +32,17 @@ for item in sorted_price_items:
     fruit, price = item
     print(fruit,price)
 
-#==========================================================
 #  TODO:  1) get the number of Python files (.py), VHDL-files (.vhd) and plain text files (.txt)
 #            in your working directory
 #         2) Create a dictionary where: KEY is the file extension, value is the number of such files
 #         3) Create a list from this dictionary and sort it with descending order, print the result
-    
-while True:
-    time.sleep(1)
+extension_counts = {'.py': 0, '.vhd': 0, '.txt': 0}
+for filename in os.listdir('.'):
+    extension = os.path.splitext(filename)[1].lower()
+    if extension in extension_counts and os.path.isfile(filename):
+        extension_counts[extension] += 1
+
+print('File counts:', extension_counts)
+print('Counts in descending order:', sorted(
+    extension_counts.items(), key=lambda item: (-item[1], item[0])
+))

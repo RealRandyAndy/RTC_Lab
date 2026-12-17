@@ -6,31 +6,27 @@ Created on Mon Mar  8 21:08:32 2021
 $list 150
 $comment Determine min/max/average times to access pmod pins
 """
+
 import time
-from regBlockEMU import RegBlock 
 
-ip_dict = {'bridge': 0x43C00000, 'core': 0x83C10000}
-profiler_addr = 0x200
-ip = dict()
+from zybo_hw import PMOD_REGISTER, open_bridge, open_core, print_timing, read_profiler, ticks_to_us
 
-# create memory mappings for the 2 ip-cores
-for i,key in enumerate(ip_dict):
-    ip[key] = RegBlock(ip_dict[key],0x1000,'D:\\mem{:d}.bin'.format(i))
-    
-def profiler(n):
-    return ip['bridge'].get_u32(profiler_addr+n)        
-
-#===================================================
 #  TODO: 1) for 1000 write operations to the pmod, determine min, max and average times
 #        2) print the results
 #
-pmod_addr = # ????? get pmod_o address from register table
-cnt = 0
-while True:
-    profiler(0)                        # dummy read from profiler register
-    ip['core'].set_u32(pmod_addr,cnt)  # write couter value to PMOD
-    deltatime = profiler(0)            # time difference since dummy read
-    cnt += 1
-    if (cnt % 1000) == 0:
-        print(deltatime)
-    time.sleep(0.001)
+intervals = []
+with open_bridge() as bridge, open_core() as core:
+    previous = core.get_u32(PMOD_REGISTER)
+    output_config = previous & ~0x1FF
+    try:
+        for counter in range(1000):
+            value = output_config | (counter & 0xFF)
+            read_profiler(bridge)  # Start immediately before the write.
+            core.set_u32(PMOD_REGISTER, value)
+            ticks = read_profiler(bridge)
+            intervals.append(ticks_to_us(ticks))
+            time.sleep(0.001)  # Keep the delay outside the timed interval.
+    finally:
+        core.set_u32(PMOD_REGISTER, previous)
+
+print_timing('PMOD write interval, including profiler access overhead', intervals)

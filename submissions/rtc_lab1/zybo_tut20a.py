@@ -6,37 +6,34 @@ Created on Mon Mar  8 21:08:32 2021
 $list 153
 $comment Access the buzzer
 """
+
 import time
-from regBlockEMU import RegBlock 
 
-ip_dict = {'bridge': 0x43C00000, 'core': 0x83C10000}
-profiler_addr = 0x200
-ip = dict()
+from zybo_hw import BUZZER_REGISTER, open_bridge, open_core, read_profiler, ticks_to_us
 
-# create memory mappings for the 2 ip-cores
-for i,key in enumerate(ip_dict):
-    ip[key] = RegBlock(ip_dict[key],0x1000,'D:\\mem{:d}.bin'.format(i))
-    
-def profiler(n):
-    return ip['bridge'].get_u32(profiler_addr+n)        
-
-#===================================================
 #  TODO: 1) print out the buzzer frequency
-#        
 #
-buzzer_addr = 0x09 # ????? get pmod_o address from register table
-cnt = 0
-buzzer_state = 0
-buzzer_select = 1
+#
+toggle_intervals = []
+with open_bridge() as bridge, open_core() as core:
+    previous = core.get_u32(BUZZER_REGISTER)
+    # Bits 1:0 select software control. Bit 4 drives the buzzer signal.
+    software_control = (previous & ~0x13) | 1
+    try:
+        core.set_u32(BUZZER_REGISTER, software_control)
+        read_profiler(bridge)
+        for toggle in range(1000):
+            time.sleep(0.001)
+            signal = 0x10 if toggle % 2 == 0 else 0
+            core.set_u32(BUZZER_REGISTER, software_control | signal)
+            toggle_intervals.append(ticks_to_us(read_profiler(bridge)))
+    finally:
+        core.set_u32(BUZZER_REGISTER, previous)
 
-profiler(0)                        # dummy read from profiler register
-while True:
-    buzzer_state = 1-buzzer_state
-    buzzer_reg = (buzzer_state << 4) + buzzer_select
-    ip['core'].set_u32(buzzer_addr,buzzer_reg)  # write value to buzzer register
-    deltatime = profiler(0)  / 100000          # time difference for loop iteration
-    if (cnt % 1000) == 0:
-        print('Loop iteration time = {:.3f} ms'.format(deltatime))
-    cnt += 1
-    sleeptime = 0.001
-    time.sleep(sleeptime)
+mean_period_us = 2 * sum(toggle_intervals) / len(toggle_intervals)
+if mean_period_us <= 0:
+    raise SystemExit('The profiler reported a zero buzzer period.')
+print('Mean full period: {:.2f} us'.format(mean_period_us))
+print('Buzzer frequency from timed software toggles: {:.2f} Hz'.format(
+    1000000 / mean_period_us
+))

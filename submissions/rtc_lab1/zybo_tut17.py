@@ -6,36 +6,38 @@ Created on Mon Mar  8 21:08:32 2021
 $list 120
 $comment Dictionary example with Ip-Cores using RegBlock
 """
+
 import time
-from regBlockEMU import RegBlock
 
-ip_dict = {'bridge': 0x43C00000, 'core': 0x83C10000}
-ip = dict()
+from zybo_hw import LED_REGISTER, open_bridge, open_core
 
-for i,key in enumerate(ip_dict):
-    ip[key] = RegBlock(ip_dict[key],0x1000,'D:\\mem{:d}.bin'.format(i))  
-print(ip)     
+# Bridge word 1 is the system time in milliseconds, as in the supplied C demo.
+SYSTEM_TIME_REGISTER = 1
 
-ip['bridge'].set_u32(0x1,0x12345678)  # write 0x12345678 to register addr 0x1
+with open_bridge() as bridge, open_core() as core:
+    ip = {'bridge': bridge, 'core': core}
+    # Demonstrate write/read on the documented read/write LED register.
+    original = ip['core'].get_u32(LED_REGISTER)
+    pattern = (original & ~0xF) | 0x5
+    try:
+        ip['core'].set_u32(LED_REGISTER, pattern)
+        print('LED readback: 0x{:X}'.format(ip['core'].get_u32(LED_REGISTER) & 0xF))
+    finally:
+        ip['core'].set_u32(LED_REGISTER, original)
 
-for i in range(10):
-    print('{:08X}'.format(ip['bridge'].get_u32(0x1)))
-    time.sleep(0.1)
+    timestamps = [ip['bridge'].get_u32(SYSTEM_TIME_REGISTER)]
+    for _ in range(9):
+        time.sleep(0.1)
+        timestamps.append(ip['bridge'].get_u32(SYSTEM_TIME_REGISTER))
 
-timestamp = []
-for i in range(10):
-    timestamp.append(ip['bridge'].get_u32(0x1))
-    time.sleep(0.1)
-
-delta = []
-for i in range(len(timestamp)-1):
-    print(i,timestamp[i])
-    delta.append(timestamp[i+1]-timestamp[i])
-print(delta)
-
-#=========================================================
 #  TODO: 1) analyze the results of the measurements
 #        2) determine the max. and min. delta time
-
-while True:
-    time.sleep(1)
+# The mask accounts for rollover of the unsigned 32-bit counter.
+deltas = [(current - previous) & 0xFFFFFFFF
+          for previous, current in zip(timestamps, timestamps[1:])]
+print('System time (ms):', timestamps)
+print('Intervals (ms):', deltas)
+print('Min: {} ms, max: {} ms'.format(min(deltas), max(deltas)))
+print('Requested sleep: 100 ms. Max interval minus requested sleep: {} ms'.format(
+    max(deltas) - 100
+))
